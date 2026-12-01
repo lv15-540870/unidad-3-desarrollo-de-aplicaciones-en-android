@@ -54,11 +54,21 @@ class CronometroViewModel
     }
 
     fun pausar(){
-        state=state.copy(
+        state = state.copy(
             cronometroActivo = false,
-            showSaveButton=false,
+            showSaveButton = true
+        )
+    }
+
+    fun detener(){
+        cronoJob?.cancel()
+        tiempo = 0
+
+        state = state.copy(
+            cronometroActivo = false,
+            showSaveButton = false,
             showTextField = false,
-            title=""
+            title = ""
         )
     }
 

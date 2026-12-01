@@ -36,6 +36,6 @@ class CronosViewodel @Inject constructor(private  val repository
     fun updateCrono(cronos:Cronos) =
         viewModelScope.launch { repository.updateCrono(cronos) }
     fun deleteCrono(cronos : Cronos)=
-        viewModelScope.launch { repository.updateCrono(cronos) }
+        viewModelScope.launch { repository.deleteCrono(cronos) }
 
 }
