@@ -19,54 +19,62 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.navigation.NavController
 import com.atom.room.components.FloatButton
 import com.atom.room.components.MainTitle
 import com.atom.room.viewModel.CronosViewodel
+
+import com.atom.room.components.CronoCard
+import com.atom.room.components.FloatButton
+import com.atom.room.components.MainTitle
+import com.atom.room.components.formatTiempo
 import me.saket.swipe.SwipeAction
-
-
-@OptIn (ExperimentalMaterial3Api::class)
+import me.saket.swipe.SwipeableActionsBox
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.unit.dp
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeView(cronosVM: CronosViewodel) {
+fun HomeView(navController: NavController, cronosVM: CronosViewodel){
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
-                title = { MainTitle(title = "Crono App") },
-                colors =
-                    TopAppBarDefaults.centerAlignedTopAppBarColors(
-                        containerColor =
-                            MaterialTheme.colorScheme.primary
-                    )
+                title = { MainTitle(title = "CRONO APP") },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                )
             )
         },
         floatingActionButton = {
             FloatButton {
-                //Aqui va el codigo de navegacion hacia AddCrono
+                navController.navigate("AddView")
             }
         }
     ) {
-        ContentHomeView(it,cronosVM)
+        ContentHomeView(it, navController, cronosVM)
     }
 }
+
 @Composable
-fun ContentHomeView(it: PaddingValues,
-                    cronosVM: CronosViewodel){
+fun ContentHomeView(it: PaddingValues, navController: NavController, cronosVM: CronosViewodel){
     Column(
-        modifier=Modifier.padding(it)
-    ){
+        modifier = Modifier.padding(it)
+    ) {
         val cronosList by cronosVM.cronosList.collectAsState()
-        LazyColumn(){
-            items(cronosList){
-                item->
+        LazyColumn{
+            items(cronosList){item ->
                 val delete = SwipeAction(
-                    icon=
-                        rememberVectorPainter(
-                            Icons.Default.Delete),
+                    icon = rememberVectorPainter(Icons.Default.Delete),
                     background = Color.Red,
-                    onSwipe =
-                        {cronosVM.deleteCrono(item)}
+                    onSwipe = { cronosVM.deleteCrono(item) }
                 )
+                SwipeableActionsBox(endActions = listOf(delete), swipeThreshold = 270.dp) {
+                    CronoCard(item.title, formatTiempo(item.crono)) {
+                        navController.navigate("EditView/${item.id}")
+                    }
+                }
+
             }
         }
+
     }
 }
